@@ -18,6 +18,7 @@ import (
 	"github.com/gosom/scrapemate/adapters/writers/csvwriter"
 	"github.com/gosom/scrapemate/adapters/writers/jsonwriter"
 	"github.com/gosom/scrapemate/scrapemateapp"
+	"github.com/gosom/google-maps-scraper/writers/selectedcsv"
 )
 
 type fileRunner struct {
@@ -82,6 +83,7 @@ func (r *fileRunner) Run(ctx context.Context) (err error) {
 		r.input,
 		r.cfg.MaxDepth,
 		r.cfg.Email,
+		r.cfg.Social,
 		r.cfg.GeoCoordinates,
 		r.cfg.Zoom,
 		r.cfg.Radius,
@@ -176,11 +178,12 @@ func (r *fileRunner) setWriters() error {
 			resultsWriter = r.outfile
 		}
 
-		csvWriter := csvwriter.NewCsvWriter(csv.NewWriter(resultsWriter))
-
 		if r.cfg.JSON {
 			r.writers = append(r.writers, jsonwriter.NewJSONWriter(resultsWriter))
+		} else if len(r.cfg.Columns) > 0 {
+			r.writers = append(r.writers, selectedcsv.New(resultsWriter, r.cfg.Columns))
 		} else {
+			csvWriter := csvwriter.NewCsvWriter(csv.NewWriter(resultsWriter))
 			r.writers = append(r.writers, csvWriter)
 		}
 	}

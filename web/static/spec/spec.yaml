@@ -192,6 +192,8 @@ components:
           type: integer
         email:
           type: boolean
+        social:
+          type: boolean
         max_time:
           type: integer
         proxies:
@@ -242,6 +244,8 @@ components:
         depth:
           type: integer
         email:
+          type: boolean
+        social:
           type: boolean
         max_time:
           type: integer

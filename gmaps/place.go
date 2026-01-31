@@ -19,11 +19,12 @@ type PlaceJob struct {
 
 	UsageInResultststs  bool
 	ExtractEmail        bool
+	ExtractSocial       bool
 	ExitMonitor         exiter.Exiter
 	ExtractExtraReviews bool
 }
 
-func NewPlaceJob(parentID, langCode, u string, extractEmail, extraExtraReviews bool, opts ...PlaceJobOptions) *PlaceJob {
+func NewPlaceJob(parentID, langCode, u string, extractEmail, extractSocial, extraExtraReviews bool, opts ...PlaceJobOptions) *PlaceJob {
 	const (
 		defaultPrio       = scrapemate.PriorityMedium
 		defaultMaxRetries = 3
@@ -43,6 +44,7 @@ func NewPlaceJob(parentID, langCode, u string, extractEmail, extraExtraReviews b
 
 	job.UsageInResultststs = true
 	job.ExtractEmail = extractEmail
+	job.ExtractSocial = extractSocial
 	job.ExtractExtraReviews = extraExtraReviews
 
 	for _, opt := range opts {
@@ -94,17 +96,29 @@ func (j *PlaceJob) Process(_ context.Context, resp *scrapemate.Response) (any, [
 		entry.UserReviewsExtended = append(entry.UserReviewsExtended, convertedReviews...)
 	}
 
+	var nextJobs []scrapemate.IJob
+
 	if j.ExtractEmail && entry.IsWebsiteValidForEmail() {
 		opts := []EmailExtractJobOptions{}
 		if j.ExitMonitor != nil {
 			opts = append(opts, WithEmailJobExitMonitor(j.ExitMonitor))
 		}
-
 		emailJob := NewEmailJob(j.ID, &entry, opts...)
+		nextJobs = append(nextJobs, emailJob)
+	}
 
+	if j.ExtractSocial && entry.WebSite != "" {
+		sopts := []SocialExtractJobOptions{}
+		if j.ExitMonitor != nil {
+			sopts = append(sopts, WithSocialJobExitMonitor(j.ExitMonitor))
+		}
+		socialJob := NewSocialJob(j.ID, &entry, sopts...)
+		nextJobs = append(nextJobs, socialJob)
+	}
+
+	if len(nextJobs) > 0 {
 		j.UsageInResultststs = false
-
-		return nil, []scrapemate.IJob{emailJob}, nil
+		return nil, nextJobs, nil
 	} else if j.ExitMonitor != nil {
 		j.ExitMonitor.IncrPlacesCompleted(1)
 	}

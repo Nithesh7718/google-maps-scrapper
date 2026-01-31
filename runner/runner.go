@@ -57,6 +57,8 @@ type Config struct {
 	ProduceOnly              bool
 	ExitOnInactivityDuration time.Duration
 	Email                    bool
+	Social                   bool
+	Columns                  []string
 	CustomWriter             string
 	GeoCoordinates           string
 	Zoom                     int
@@ -92,7 +94,8 @@ func ParseConfig() *Config {
 	}
 
 	var (
-		proxies string
+		proxies     string
+		columnsRaw string
 	)
 
 	flag.IntVar(&cfg.Concurrency, "c", min(runtime.NumCPU()/2, 1), "sets the concurrency [default: half of CPU cores]")
@@ -107,6 +110,8 @@ func ParseConfig() *Config {
 	flag.DurationVar(&cfg.ExitOnInactivityDuration, "exit-on-inactivity", 0, "exit after inactivity duration (e.g., '5m')")
 	flag.BoolVar(&cfg.JSON, "json", false, "produce JSON output instead of CSV")
 	flag.BoolVar(&cfg.Email, "email", false, "extract emails from websites")
+	flag.BoolVar(&cfg.Social, "social", false, "extract social media links from websites")
+	flag.StringVar(&columnsRaw, "columns", "", "comma-separated list of CSV columns to include (e.g., 'title,category,address,phone number,email,review count,review rating,google maps link,website,social links')")
 	flag.StringVar(&cfg.CustomWriter, "writer", "", "use custom writer plugin (format: 'dir:pluginName')")
 	flag.StringVar(&cfg.GeoCoordinates, "geo", "", "set geo coordinates for search (e.g., '37.7749,-122.4194')")
 	flag.IntVar(&cfg.Zoom, "zoom", 15, "set zoom level (0-21) for search")
@@ -172,6 +177,16 @@ func ParseConfig() *Config {
 
 	if proxies != "" {
 		cfg.Proxies = strings.Split(proxies, ",")
+	}
+
+	if columnsRaw != "" {
+		parts := strings.Split(columnsRaw, ",")
+		for _, p := range parts {
+			p = strings.TrimSpace(p)
+			if p != "" {
+				cfg.Columns = append(cfg.Columns, p)
+			}
+		}
 	}
 
 	if cfg.AwsAccessKey != "" && cfg.AwsSecretKey != "" && cfg.AwsRegion != "" {

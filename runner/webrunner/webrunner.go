@@ -22,6 +22,7 @@ import (
 	"github.com/gosom/scrapemate/adapters/writers/csvwriter"
 	"github.com/gosom/scrapemate/scrapemateapp"
 	"golang.org/x/sync/errgroup"
+	"github.com/gosom/google-maps-scraper/writers/selectedcsv"
 )
 
 type webrunner struct {
@@ -183,6 +184,7 @@ func (w *webrunner) scrapeJob(ctx context.Context, job *web.Job) error {
 		strings.NewReader(strings.Join(job.Data.Keywords, "\n")),
 		job.Data.Depth,
 		job.Data.Email,
+		job.Data.Social,
 		coords,
 		job.Data.Zoom,
 		func() float64 {
@@ -286,9 +288,13 @@ func (w *webrunner) setupMate(_ context.Context, writer io.Writer, job *web.Job)
 
 	log.Printf("job %s has proxy: %v", job.ID, hasProxy)
 
-	csvWriter := csvwriter.NewCsvWriter(csv.NewWriter(writer))
-
-	writers := []scrapemate.ResultWriter{csvWriter}
+	var writers []scrapemate.ResultWriter
+	if len(w.cfg.Columns) > 0 {
+		writers = append(writers, selectedcsv.New(writer, w.cfg.Columns))
+	} else {
+		csvWriter := csvwriter.NewCsvWriter(csv.NewWriter(writer))
+		writers = append(writers, csvWriter)
+	}
 
 	matecfg, err := scrapemateapp.NewConfig(
 		writers,

@@ -24,6 +24,7 @@ type GmapJob struct {
 	MaxDepth     int
 	LangCode     string
 	ExtractEmail bool
+	ExtractSocial bool
 
 	Deduper             deduper.Deduper
 	ExitMonitor         exiter.Exiter
@@ -34,6 +35,7 @@ func NewGmapJob(
 	id, langCode, query string,
 	maxDepth int,
 	extractEmail bool,
+	extractSocial bool,
 	geoCoordinates string,
 	zoom int,
 	opts ...GmapJobOptions,
@@ -66,9 +68,10 @@ func NewGmapJob(
 			MaxRetries: maxRetries,
 			Priority:   prio,
 		},
-		MaxDepth:     maxDepth,
-		LangCode:     langCode,
-		ExtractEmail: extractEmail,
+		MaxDepth:      maxDepth,
+		LangCode:      langCode,
+		ExtractEmail:  extractEmail,
+		ExtractSocial: extractSocial,
 	}
 
 	for _, opt := range opts {
@@ -121,7 +124,7 @@ func (j *GmapJob) Process(ctx context.Context, resp *scrapemate.Response) (any, 
 			jopts = append(jopts, WithPlaceJobExitMonitor(j.ExitMonitor))
 		}
 
-		placeJob := NewPlaceJob(j.ID, j.LangCode, resp.URL, j.ExtractEmail, j.ExtractExtraReviews, jopts...)
+		placeJob := NewPlaceJob(j.ID, j.LangCode, resp.URL, j.ExtractEmail, j.ExtractSocial, j.ExtractExtraReviews, jopts...)
 
 		next = append(next, placeJob)
 	} else {
@@ -132,7 +135,7 @@ func (j *GmapJob) Process(ctx context.Context, resp *scrapemate.Response) (any, 
 					jopts = append(jopts, WithPlaceJobExitMonitor(j.ExitMonitor))
 				}
 
-				nextJob := NewPlaceJob(j.ID, j.LangCode, href, j.ExtractEmail, j.ExtractExtraReviews, jopts...)
+				nextJob := NewPlaceJob(j.ID, j.LangCode, href, j.ExtractEmail, j.ExtractSocial, j.ExtractExtraReviews, jopts...)
 
 				if j.Deduper == nil || j.Deduper.AddIfNotExists(ctx, href) {
 					next = append(next, nextJob)

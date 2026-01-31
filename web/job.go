@@ -70,6 +70,7 @@ type JobData struct {
 	Radius   int           `json:"radius"`
 	Depth    int           `json:"depth"`
 	Email    bool          `json:"email"`
+	Social   bool          `json:"social"`
 	MaxTime  time.Duration `json:"max_time"`
 	Proxies  []string      `json:"proxies"`
 }
