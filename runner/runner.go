@@ -59,6 +59,7 @@ type Config struct {
 	Email                    bool
 	Social                   bool
 	Columns                  []string
+	ZoneTowns                []string
 	CustomWriter             string
 	GeoCoordinates           string
 	Zoom                     int
@@ -94,8 +95,9 @@ func ParseConfig() *Config {
 	}
 
 	var (
-		proxies     string
-		columnsRaw string
+		proxies       string
+		columnsRaw   string
+		zoneTownsRaw string
 	)
 
 	flag.IntVar(&cfg.Concurrency, "c", min(runtime.NumCPU()/2, 1), "sets the concurrency [default: half of CPU cores]")
@@ -112,6 +114,7 @@ func ParseConfig() *Config {
 	flag.BoolVar(&cfg.Email, "email", false, "extract emails from websites")
 	flag.BoolVar(&cfg.Social, "social", false, "extract social media links from websites")
 	flag.StringVar(&columnsRaw, "columns", "", "comma-separated list of CSV columns to include (e.g., 'title,category,address,phone number,email,review count,review rating,google maps link,website,social links')")
+	flag.StringVar(&zoneTownsRaw, "zone-towns", "", "comma-separated list of town names used to compute Zone column (e.g., 'Pollachi Municipality,Kottur Town Panchayat,Kinathukadavu Town Panchayat')")
 	flag.StringVar(&cfg.CustomWriter, "writer", "", "use custom writer plugin (format: 'dir:pluginName')")
 	flag.StringVar(&cfg.GeoCoordinates, "geo", "", "set geo coordinates for search (e.g., '37.7749,-122.4194')")
 	flag.IntVar(&cfg.Zoom, "zoom", 15, "set zoom level (0-21) for search")
@@ -185,6 +188,16 @@ func ParseConfig() *Config {
 			p = strings.TrimSpace(p)
 			if p != "" {
 				cfg.Columns = append(cfg.Columns, p)
+			}
+		}
+	}
+
+	if zoneTownsRaw != "" {
+		parts := strings.Split(zoneTownsRaw, ",")
+		for _, p := range parts {
+			p = strings.TrimSpace(p)
+			if p != "" {
+				cfg.ZoneTowns = append(cfg.ZoneTowns, p)
 			}
 		}
 	}

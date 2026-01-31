@@ -73,6 +73,7 @@ type JobData struct {
 	Social   bool          `json:"social"`
 	MaxTime  time.Duration `json:"max_time"`
 	Proxies  []string      `json:"proxies"`
+	ZoneTowns []string     `json:"zone_towns"`
 }
 
 func (d *JobData) Validate() error {

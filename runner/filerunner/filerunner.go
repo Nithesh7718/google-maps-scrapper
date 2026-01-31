@@ -181,7 +181,7 @@ func (r *fileRunner) setWriters() error {
 		if r.cfg.JSON {
 			r.writers = append(r.writers, jsonwriter.NewJSONWriter(resultsWriter))
 		} else if len(r.cfg.Columns) > 0 {
-			r.writers = append(r.writers, selectedcsv.New(resultsWriter, r.cfg.Columns))
+			r.writers = append(r.writers, selectedcsv.New(resultsWriter, r.cfg.Columns, r.cfg.ZoneTowns))
 		} else {
 			csvWriter := csvwriter.NewCsvWriter(csv.NewWriter(resultsWriter))
 			r.writers = append(r.writers, csvWriter)

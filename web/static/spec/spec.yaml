@@ -194,6 +194,10 @@ components:
           type: boolean
         social:
           type: boolean
+        zone_towns:
+          type: array
+          items:
+            type: string
         max_time:
           type: integer
         proxies:
@@ -247,6 +251,10 @@ components:
           type: boolean
         social:
           type: boolean
+        zone_towns:
+          type: array
+          items:
+            type: string
         max_time:
           type: integer
         proxies:

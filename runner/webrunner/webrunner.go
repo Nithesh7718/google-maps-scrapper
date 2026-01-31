@@ -290,7 +290,12 @@ func (w *webrunner) setupMate(_ context.Context, writer io.Writer, job *web.Job)
 
 	var writers []scrapemate.ResultWriter
 	if len(w.cfg.Columns) > 0 {
-		writers = append(writers, selectedcsv.New(writer, w.cfg.Columns))
+		zoneTowns := w.cfg.ZoneTowns
+		if len(job.Data.ZoneTowns) > 0 {
+			zoneTowns = job.Data.ZoneTowns
+		}
+		sel := selectedcsv.New(writer, w.cfg.Columns, zoneTowns)
+		writers = append(writers, sel)
 	} else {
 		csvWriter := csvwriter.NewCsvWriter(csv.NewWriter(writer))
 		writers = append(writers, csvWriter)

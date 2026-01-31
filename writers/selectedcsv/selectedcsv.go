@@ -13,13 +13,14 @@ import (
 )
 
 // New creates a ResultWriter that writes only the selected columns.
-func New(w io.Writer, columns []string) scrapemate.ResultWriter {
-	return &writer{out: csv.NewWriter(w), columns: normalize(columns), wroteHeader: false}
+func New(w io.Writer, columns []string, zoneTowns []string) scrapemate.ResultWriter {
+	return &writer{out: csv.NewWriter(w), columns: normalize(columns), zoneTowns: normalize(zoneTowns), wroteHeader: false}
 }
 
 type writer struct {
 	out         *csv.Writer
 	columns     []string
+	zoneTowns   []string
 	wroteHeader bool
 }
 
@@ -101,7 +102,12 @@ func (w *writer) valueFor(col string, e *gmaps.Entry) string {
 	case "address":
 		return e.Address
 	case "zone":
-		// Basic default: city as zone (user can post-process to split Pollachi zones)
+		// Use provided zone towns if available; else default to city
+		if len(w.zoneTowns) > 0 {
+			if z := computeZone(e, w.zoneTowns); z != "" {
+				return z
+			}
+		}
 		return e.CompleteAddress.City
 	case "phone number":
 		return e.Phone
@@ -131,6 +137,30 @@ func (w *writer) valueFor(col string, e *gmaps.Entry) string {
 	default:
 		return ""
 	}
+}
+
+func computeZone(e *gmaps.Entry, towns []string) string {
+	// Build a list of address-related fields to search
+	fields := []string{
+		strings.ToLower(e.Address),
+		strings.ToLower(e.CompleteAddress.Borough),
+		strings.ToLower(e.CompleteAddress.Street),
+		strings.ToLower(e.CompleteAddress.City),
+		strings.ToLower(e.CompleteAddress.State),
+		strings.ToLower(e.CompleteAddress.Country),
+	}
+
+	for _, t := range towns {
+		tt := strings.ToLower(strings.TrimSpace(t))
+		if tt == "" { continue }
+		for _, f := range fields {
+			if f != "" && strings.Contains(f, tt) {
+				return t
+			}
+		}
+	}
+
+	return ""
 }
 
 func stringify(v any) string {

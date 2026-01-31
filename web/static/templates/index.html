@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Google Maps Scraper</title>
+    <title>SynZephyr Lead Finder</title>
     <link rel="stylesheet" href="/static/css/main.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/htmx/1.9.6/htmx.min.js"></script>
 </head>
@@ -12,7 +12,7 @@
 <body>
     <div class="app-container">
         <header>
-            <h1>Google Maps Scraper</h1>
+            <h1>SynZephyr Technologies — Lead Finder</h1>
             <nav>
                 <a href="/api/docs" target="_blank" rel="noopener noreferrer">API Documentation</a>
             </nav>
@@ -111,6 +111,12 @@
                                 <label for="social">Fetch Social Links</label>
                             </div>
                             <div class="form-group">
+                                <label for="zone_towns">Zone Towns (one per line or comma-separated):</label>
+                                <textarea id="zone_towns" name="zone_towns" rows="6">{{ .ZoneTownsString }}</textarea>
+                                <p class="text-muted"><small>Example:<br>Pollachi Municipality<br>Kottur Town
+                                        Panchayat<br>Kinathukadavu Town Panchayat</small></p>
+                            </div>
+                            <div class="form-group">
                                 <label for="maxtime">Max job time:</label>
                                 <input type="text" id="maxtime" name="maxtime" value="{{.MaxTime}}">
                             </div>
@@ -132,6 +138,360 @@
 
                                 <textarea id="proxies" name="proxies" rows="5">{{.ProxiesString}}</textarea>
                             </div>
+                        </fieldset>
+                    </details>
+
+                    <details class="expandable-section">
+                        <summary>SynZephyr Category Builder</summary>
+                        <fieldset>
+                            <p class="text-muted"><small>Select categories to append to Keywords. Use filters to narrow
+                                    lists.</small></p>
+                            <div class="form-group">
+                                <label for="category-filter">Filter Categories:</label>
+                                <input type="text" id="category-filter" placeholder="Type to filter…"
+                                    oninput="applyCategoryFilter()" />
+                            </div>
+                            <div class="form-group">
+                                <label for="zone-filter">Filter Zone Towns preview:</label>
+                                <input type="text" id="zone-filter" placeholder="Type a town…"
+                                    oninput="applyZoneFilter()" />
+                                <div id="zone-preview" class="text-muted" style="margin-top:6px"></div>
+                            </div>
+                            <div id="category-presets">
+                                <div class="form-group">
+                                    <label><input type="checkbox" id="grp-health" onchange="toggleGroup('health')">
+                                        Healthcare & Medical (Medium-High Urgency)</label>
+                                    <div class="category-list" data-group="health">
+                                        <label><input type="checkbox" name="preset-cat" value="Doctor"> Doctor</label>
+                                        <label><input type="checkbox" name="preset-cat" value="Medical Clinic"> Medical
+                                            Clinic</label>
+                                        <label><input type="checkbox" name="preset-cat" value="Hospital">
+                                            Hospital</label>
+                                        <label><input type="checkbox" name="preset-cat" value="Dentist"> Dentist</label>
+                                        <label><input type="checkbox" name="preset-cat" value="Dental Clinic"> Dental
+                                            Clinic</label>
+                                        <label><input type="checkbox" name="preset-cat" value="Chiropractor">
+                                            Chiropractor</label>
+                                        <label><input type="checkbox" name="preset-cat" value="Veterinarian">
+                                            Veterinarian</label>
+                                        <label><input type="checkbox" name="preset-cat"
+                                                value="Therapeutic Massage Therapist"> Therapeutic Massage
+                                            Therapist</label>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>Home & Construction Services (Emergency)</label>
+                                    <div class="category-list">
+                                        <label><input type="checkbox" name="preset-cat" value="Locksmith">
+                                            Locksmith</label>
+                                        <label><input type="checkbox" name="preset-cat" value="HVAC (Emergency Repair)">
+                                            HVAC (Emergency Repair)</label>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>Automotive Services</label>
+                                    <div class="category-list">
+                                        <label><input type="checkbox" name="preset-cat" value="Car Repair"> Car
+                                            Repair</label>
+                                        <label><input type="checkbox" name="preset-cat" value="Auto Mechanic"> Auto
+                                            Mechanic</label>
+                                        <label><input type="checkbox" name="preset-cat" value="Tire Shop"> Tire
+                                            Shop</label>
+                                        <label><input type="checkbox" name="preset-cat" value="Towing Service"> Towing
+                                            Service</label>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label><input type="checkbox" id="grp-food" onchange="toggleGroup('food')"> Food &
+                                        Beverage (High Urgency)</label>
+                                    <div class="category-list" data-group="food">
+                                        <label><input type="checkbox" name="preset-cat" value="Restaurant">
+                                            Restaurant</label>
+                                        <label><input type="checkbox" name="preset-cat" value="Café"> Café</label>
+                                        <label><input type="checkbox" name="preset-cat" value="Coffee Shop"> Coffee
+                                            Shop</label>
+                                        <label><input type="checkbox" name="preset-cat" value="Bakery"> Bakery</label>
+                                        <label><input type="checkbox" name="preset-cat" value="Fast Food"> Fast
+                                            Food</label>
+                                        <label><input type="checkbox" name="preset-cat" value="Pizza Restaurant"> Pizza
+                                            Restaurant</label>
+                                        <label><input type="checkbox" name="preset-cat" value="Dessert Shop"> Dessert
+                                            Shop</label>
+                                        <label><input type="checkbox" name="preset-cat" value="Bar & Grill"> Bar &
+                                            Grill</label>
+                                        <label><input type="checkbox" name="preset-cat" value="Pub"> Pub</label>
+                                        <label><input type="checkbox" name="preset-cat" value="Ice Cream Shop"> Ice
+                                            Cream
+                                            Shop</label>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label><input type="checkbox" id="grp-fitness" onchange="toggleGroup('fitness')">
+                                        Fitness & Wellness (High Urgency)</label>
+                                    <div class="category-list" data-group="fitness">
+                                        <label><input type="checkbox" name="preset-cat" value="Gym"> Gym</label>
+                                        <label><input type="checkbox" name="preset-cat" value="Fitness Center"> Fitness
+                                            Center</label>
+                                        <label><input type="checkbox" name="preset-cat" value="Yoga Studio"> Yoga
+                                            Studio</label>
+                                        <label><input type="checkbox" name="preset-cat" value="Martial Arts School">
+                                            Martial
+                                            Arts School</label>
+                                        <label><input type="checkbox" name="preset-cat" value="Personal Trainer">
+                                            Personal
+                                            Trainer</label>
+                                        <label><input type="checkbox" name="preset-cat"
+                                                value="Physical Fitness Program">
+                                            Physical Fitness Program</label>
+                                        <label><input type="checkbox" name="preset-cat" value="Dance School"> Dance
+                                            School</label>
+                                        <label><input type="checkbox" name="preset-cat" value="Aerobics Center">
+                                            Aerobics
+                                            Center</label>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>⚡ High Urgency — Transportation & Travel</label>
+                                    <div class="category-list">
+                                        <label><input type="checkbox" name="preset-cat" value="Taxi Service"> Taxi
+                                            Service</label>
+                                        <label><input type="checkbox" name="preset-cat" value="Car Rental"> Car
+                                            Rental</label>
+                                        <label><input type="checkbox" name="preset-cat" value="Bus Service"> Bus
+                                            Service</label>
+                                        <label><input type="checkbox" name="preset-cat" value="Train Service"> Train
+                                            Service</label>
+                                        <label><input type="checkbox" name="preset-cat" value="Travel Agency"> Travel
+                                            Agency</label>
+                                        <label><input type="checkbox" name="preset-cat" value="Tour Operator"> Tour
+                                            Operator</label>
+                                        <label><input type="checkbox" name="preset-cat" value="Airport Shuttle"> Airport
+                                            Shuttle</label>
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label><input type="checkbox" id="grp-hotel" onchange="toggleGroup('hotel')"> Hotel
+                                        & Accommodation (Medium-High Urgency)</label>
+                                    <div class="category-list" data-group="hotel">
+                                        <label><input type="checkbox" name="preset-cat" value="Hotel"> Hotel</label>
+                                        <label><input type="checkbox" name="preset-cat" value="Motel"> Motel</label>
+                                        <label><input type="checkbox" name="preset-cat" value="Resort"> Resort</label>
+                                        <label><input type="checkbox" name="preset-cat" value="Vacation Rental">
+                                            Vacation
+                                            Rental</label>
+                                        <label><input type="checkbox" name="preset-cat" value="Bed & Breakfast"> Bed &
+                                            Breakfast</label>
+                                        <label><input type="checkbox" name="preset-cat" value="Homestay">
+                                            Homestay</label>
+                                        <label><input type="checkbox" name="preset-cat"
+                                                value="Holiday Apartment Rental">
+                                            Holiday Apartment Rental</label>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label><input type="checkbox" id="grp-professional"
+                                            onchange="toggleGroup('professional')"> Professional Services (Medium-High
+                                        Urgency)</label>
+                                    <div class="category-list" data-group="professional">
+                                        <label><input type="checkbox" name="preset-cat" value="Lawyer"> Lawyer</label>
+                                        <label><input type="checkbox" name="preset-cat" value="Accountant">
+                                            Accountant</label>
+                                        <label><input type="checkbox" name="preset-cat" value="Consultant">
+                                            Consultant</label>
+                                        <label><input type="checkbox" name="preset-cat" value="Tax Preparation Service">
+                                            Tax
+                                            Preparation Service</label>
+                                        <label><input type="checkbox" name="preset-cat" value="Financial Planner">
+                                            Financial
+                                            Planner</label>
+                                        <label><input type="checkbox" name="preset-cat" value="Real Estate Agent"> Real
+                                            Estate Agent</label>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label><input type="checkbox" id="grp-beauty" onchange="toggleGroup('beauty')">
+                                        Beauty & Personal Care (Highest Urgency)</label>
+                                    <div class="category-list" data-group="beauty">
+                                        <label><input type="checkbox" name="preset-cat" value="Beauty Salon"> Beauty
+                                            Salon</label>
+                                        <label><input type="checkbox" name="preset-cat" value="Hair Salon"> Hair
+                                            Salon</label>
+                                        <label><input type="checkbox" name="preset-cat" value="Nail Salon"> Nail
+                                            Salon</label>
+                                        <label><input type="checkbox" name="preset-cat" value="Barber Shop"> Barber
+                                            Shop</label>
+                                        <label><input type="checkbox" name="preset-cat" value="Spa"> Spa</label>
+                                        <label><input type="checkbox" name="preset-cat" value="Wellness Center">
+                                            Wellness
+                                            Center</label>
+                                        <label><input type="checkbox" name="preset-cat"
+                                                value="Massage Therapy (relaxation)"> Massage Therapy
+                                            (relaxation)</label>
+                                        <label><input type="checkbox" name="preset-cat" value="Skin Care Clinic"> Skin
+                                            Care
+                                            Clinic</label>
+                                        <label><input type="checkbox" name="preset-cat" value="Tattoo Shop"> Tattoo
+                                            Shop</label>
+                                        <label><input type="checkbox" name="preset-cat" value="Eyebrow Bar"> Eyebrow
+                                            Bar</label>
+                                        <label><input type="checkbox" name="preset-cat" value="Eyelash Salon"> Eyelash
+                                            Salon</label>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>🚀 Medium-High Urgency — Education & Learning</label>
+                                    <div class="category-list">
+                                        <label><input type="checkbox" name="preset-cat" value="School"> School</label>
+                                        <label><input type="checkbox" name="preset-cat" value="College"> College</label>
+                                        <label><input type="checkbox" name="preset-cat" value="University">
+                                            University</label>
+                                        <label><input type="checkbox" name="preset-cat" value="Tutoring Service">
+                                            Tutoring
+                                            Service</label>
+                                        <label><input type="checkbox" name="preset-cat" value="Language School">
+                                            Language
+                                            School</label>
+                                        <label><input type="checkbox" name="preset-cat"
+                                                value="Online Learning Platform">
+                                            Online Learning Platform</label>
+                                        <label><input type="checkbox" name="preset-cat" value="Coaching Center">
+                                            Coaching
+                                            Center</label>
+                                        <label><input type="checkbox" name="preset-cat" value="Music School"> Music
+                                            School</label>
+                                        <label><input type="checkbox" name="preset-cat" value="Art Classes"> Art
+                                            Classes</label>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>🚀 Medium-High Urgency — Technology & IT Services</label>
+                                    <div class="category-list">
+                                        <label><input type="checkbox" name="preset-cat" value="Computer Repair">
+                                            Computer
+                                            Repair</label>
+                                        <label><input type="checkbox" name="preset-cat" value="Mobile Repair"> Mobile
+                                            Repair</label>
+                                        <label><input type="checkbox" name="preset-cat" value="IT Support"> IT
+                                            Support</label>
+                                        <label><input type="checkbox" name="preset-cat" value="Software Development">
+                                            Software Development</label>
+                                        <label><input type="checkbox" name="preset-cat" value="Web Design"> Web
+                                            Design</label>
+                                        <label><input type="checkbox" name="preset-cat" value="Cybersecurity Services">
+                                            Cybersecurity Services</label>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>🚀 Medium-High Urgency — Pet Services</label>
+                                    <div class="category-list">
+                                        <label><input type="checkbox" name="preset-cat" value="Pet Grooming"> Pet
+                                            Grooming</label>
+                                        <label><input type="checkbox" name="preset-cat" value="Pet Boarding"> Pet
+                                            Boarding</label>
+                                        <label><input type="checkbox" name="preset-cat" value="Pet Training"> Pet
+                                            Training</label>
+                                        <label><input type="checkbox" name="preset-cat" value="Pet Supply Store"> Pet
+                                            Supply
+                                            Store</label>
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label><input type="checkbox" id="grp-home" onchange="toggleGroup('home')"> Home &
+                                        Construction Services (Medium Urgency)</label>
+                                    <div class="category-list" data-group="home">
+                                        <label><input type="checkbox" name="preset-cat" value="Plumber"> Plumber</label>
+                                        <label><input type="checkbox" name="preset-cat" value="Electrician">
+                                            Electrician</label>
+                                        <label><input type="checkbox" name="preset-cat" value="Painter"> Painter</label>
+                                        <label><input type="checkbox" name="preset-cat" value="Handyman">
+                                            Handyman</label>
+                                        <label><input type="checkbox" name="preset-cat" value="Carpenter">
+                                            Carpenter</label>
+                                        <label><input type="checkbox" name="preset-cat" value="Flooring Contractor">
+                                            Flooring Contractor</label>
+                                        <label><input type="checkbox" name="preset-cat" value="Roofing"> Roofing</label>
+                                        <label><input type="checkbox" name="preset-cat" value="Landscaper">
+                                            Landscaper</label>
+                                        <label><input type="checkbox" name="preset-cat" value="Home Cleaning Service">
+                                            Home
+                                            Cleaning Service</label>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label><input type="checkbox" id="grp-retail" onchange="toggleGroup('retail')">
+                                        Retail & Shopping (High Urgency)</label>
+                                    <div class="category-list" data-group="retail">
+                                        <label><input type="checkbox" name="preset-cat" value="Boutique">
+                                            Boutique</label>
+                                        <label><input type="checkbox" name="preset-cat" value="Clothing Store"> Clothing
+                                            Store</label>
+                                        <label><input type="checkbox" name="preset-cat" value="Shoe Store"> Shoe
+                                            Store</label>
+                                        <label><input type="checkbox" name="preset-cat" value="Jewelry Store"> Jewelry
+                                            Store</label>
+                                        <label><input type="checkbox" name="preset-cat" value="Furniture Store">
+                                            Furniture
+                                            Store</label>
+                                        <label><input type="checkbox" name="preset-cat" value="Electronics Store">
+                                            Electronics Store</label>
+                                        <label><input type="checkbox" name="preset-cat" value="Appliance Store">
+                                            Appliance
+                                            Store</label>
+                                        <label><input type="checkbox" name="preset-cat" value="Toy Store"> Toy
+                                            Store</label>
+                                        <label><input type="checkbox" name="preset-cat" value="Gift Shop"> Gift
+                                            Shop</label>
+                                        <label><input type="checkbox" name="preset-cat" value="Home Goods Store"> Home
+                                            Goods
+                                            Store</label>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>🌱 Medium Urgency — Entertainment & Leisure</label>
+                                    <div class="category-list">
+                                        <label><input type="checkbox" name="preset-cat" value="Movie Theater"> Movie
+                                            Theater</label>
+                                        <label><input type="checkbox" name="preset-cat" value="Amusement Park">
+                                            Amusement
+                                            Park</label>
+                                        <label><input type="checkbox" name="preset-cat" value="Gaming Arcade"> Gaming
+                                            Arcade</label>
+                                        <label><input type="checkbox" name="preset-cat" value="Bowling Alley"> Bowling
+                                            Alley</label>
+                                        <label><input type="checkbox" name="preset-cat" value="Escape Room"> Escape
+                                            Room</label>
+                                        <label><input type="checkbox" name="preset-cat" value="Concert Venue"> Concert
+                                            Venue</label>
+                                        <label><input type="checkbox" name="preset-cat" value="Event Organizer"> Event
+                                            Organizer</label>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>🌱 Medium Urgency — Events & Celebrations</label>
+                                    <div class="category-list">
+                                        <label><input type="checkbox" name="preset-cat" value="Event Planner"> Event
+                                            Planner</label>
+                                        <label><input type="checkbox" name="preset-cat" value="Wedding Planner"> Wedding
+                                            Planner</label>
+                                        <label><input type="checkbox" name="preset-cat" value="Catering">
+                                            Catering</label>
+                                        <label><input type="checkbox" name="preset-cat" value="Photography">
+                                            Photography</label>
+                                        <label><input type="checkbox" name="preset-cat" value="Videography">
+                                            Videography</label>
+                                        <label><input type="checkbox" name="preset-cat" value="Party Supplies"> Party
+                                            Supplies</label>
+                                        <label><input type="checkbox" name="preset-cat" value="DJ Services"> DJ
+                                            Services</label>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <button type="button" onclick="addSelectedCategoriesToKeywords()">Add Selected to
+                                Keywords</button>
                         </fieldset>
                     </details>
 
@@ -164,6 +524,43 @@
             if (sponsorSection) {
                 sponsorSection.style.display = 'none';
             }
+        }
+
+        function addSelectedCategoriesToKeywords() {
+            const boxes = document.querySelectorAll('input[name="preset-cat"]:checked');
+            const keywords = document.getElementById('keywords');
+            const existing = keywords.value.trim();
+            const toAdd = [];
+            boxes.forEach(b => toAdd.push(b.value));
+            const combined = [existing, ...toAdd].filter(Boolean).join('\n');
+            keywords.value = combined;
+            // Uncheck after adding for clarity
+            boxes.forEach(b => b.checked = false);
+        }
+
+        function toggleGroup(group) {
+            const groupBox = document.getElementById('grp-' + group);
+            const list = document.querySelectorAll('.category-list[data-group="' + group + '"] input[type="checkbox"]');
+            list.forEach(cb => cb.checked = groupBox.checked);
+        }
+
+        function applyCategoryFilter() {
+            const q = (document.getElementById('category-filter').value || '').toLowerCase();
+            const labels = document.querySelectorAll('#category-presets .category-list label');
+            labels.forEach(l => {
+                const text = l.textContent.toLowerCase();
+                l.style.display = (!q || text.includes(q)) ? '' : 'none';
+            });
+        }
+
+        function applyZoneFilter() {
+            const q = (document.getElementById('zone-filter').value || '').toLowerCase();
+            const src = (document.getElementById('zone_towns').value || '').split(/\n|,/);
+            const matches = src
+                .map(s => s.trim())
+                .filter(s => s && (!q || s.toLowerCase().includes(q)));
+            const preview = document.getElementById('zone-preview');
+            preview.textContent = matches.length ? ('Matched: ' + matches.join(', ')) : 'No matches';
         }
     </script>
 </body>

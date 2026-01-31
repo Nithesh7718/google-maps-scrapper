@@ -178,6 +178,7 @@ type formData struct {
 	Email    bool
 	Social   bool
 	Proxies  []string
+	ZoneTowns []string
 }
 
 type ctxKey string
@@ -214,6 +215,11 @@ func (f formData) KeywordsString() string {
 	return strings.Join(f.Keywords, "\n")
 }
 
+//nolint:gocritic // this is used in template
+func (f formData) ZoneTownsString() string {
+	return strings.Join(f.ZoneTowns, "\n")
+}
+
 func (s *Server) index(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet {
 		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
@@ -241,6 +247,7 @@ func (s *Server) index(w http.ResponseWriter, r *http.Request) {
 		Depth:    10,
 		Email:    false,
 		Social:   false,
+		ZoneTowns: []string{},
 	}
 
 	_ = tmpl.Execute(w, data)
@@ -335,6 +342,23 @@ func (s *Server) scrape(w http.ResponseWriter, r *http.Request) {
 	newJob.Data.Email = r.Form.Get("email") == "on"
 
 	newJob.Data.Social = r.Form.Get("social") == "on"
+
+	// Parse zone towns (supports lines or comma-separated)
+	zoneTownsRaw := r.Form.Get("zone_towns")
+	if zoneTownsRaw != "" {
+		// split by newlines first
+		parts := strings.Split(zoneTownsRaw, "\n")
+		if len(parts) == 1 {
+			// if only one line, also support comma-separated
+			parts = strings.Split(zoneTownsRaw, ",")
+		}
+		for _, p := range parts {
+			p = strings.TrimSpace(p)
+			if p != "" {
+				newJob.Data.ZoneTowns = append(newJob.Data.ZoneTowns, p)
+			}
+		}
+	}
 
 	proxies := strings.Split(r.Form.Get("proxies"), "\n")
 	if len(proxies) > 0 {
